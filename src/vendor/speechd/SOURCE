@@ -1,0 +1,16 @@
+brailcom/speechd 53552a6f6454f13e2a603d2c8d7fcb1da9a1fa3e
+
+Files copied unchanged from src/modules/ (BSD-2-Clause, libspeechd_module):
+  module_main.c module_readline.c
+Changed:
+  module_process.c  cmd_list_voices: a voice language without '-' (e.g.
+                    "mul") made `dash - language` a NULL pointer subtraction.
+  module_process.c, spd_module_main.h
+                    optional weak hook module_list_voices_for(language,
+                    variant), called instead of module_list_voices() when the
+                    module defines it, so the module sees LIST VOICES filters.
+Added:
+  spd_audio.h       shim; speechd does not install its spd_audio.h.
+
+Distributions (Debian, Ubuntu) do not ship libspeechd_module, and the header
+speechd installs is not self-contained, so this module builds the helper in.
