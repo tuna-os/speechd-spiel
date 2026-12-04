@@ -1,0 +1,5 @@
+option('modulebindir', type: 'string', value: '',
+  description: 'Where speech-dispatcher looks for output modules (default: modulebindir from speech-dispatcher.pc)')
+option('moduleconfdir', type: 'string', value: '',
+  description: 'Where speech-dispatcher reads module configuration (default: sysconfdir/speech-dispatcher/modules)')
+option('tests', type: 'boolean', value: true, description: 'Build tests')
