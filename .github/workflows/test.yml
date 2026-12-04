@@ -10,6 +10,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       PREFIX: /opt/spiel
+      PKG_CONFIG_PATH: /opt/spiel/lib/x86_64-linux-gnu/pkgconfig
     steps:
       - uses: actions/checkout@v4
 
@@ -34,20 +35,20 @@ jobs:
           git clone -q https://github.com/project-spiel/libspiel
           git -C libspiel checkout -q 7c88081b03ebb2903817cf101e4b9906052155c9
           sed -i "s|command: \['cp', meson.global_source_root() / 'subprojects' / 'libspeechprovider' / 'interface' / 'org.freedesktop.Speech.Provider.xml', '@OUTPUT@'\]|command: ['cp', iface_xml_path, '@OUTPUT@']|" libspiel/meson.build
-          PKG_CONFIG_PATH=$PREFIX/lib/x86_64-linux-gnu/pkgconfig meson setup libspiel/build libspiel --prefix=$PREFIX -Ddocs=false -Dtests=false
+          meson setup libspiel/build libspiel --prefix=$PREFIX -Ddocs=false -Dtests=false
           sudo ninja -C libspiel/build install
 
       - name: Build the eSpeak provider
         run: |
           git clone -q https://github.com/project-spiel/speech-provider-espeak
           git -C speech-provider-espeak checkout -q 02b41494829112957f68289fd2149719bb9d8091
-          PKG_CONFIG_PATH=$PREFIX/lib/x86_64-linux-gnu/pkgconfig meson setup speech-provider-espeak/build speech-provider-espeak --prefix=$PREFIX
+          meson setup speech-provider-espeak/build speech-provider-espeak --prefix=$PREFIX
           ninja -C speech-provider-espeak/build
           sudo ninja -C speech-provider-espeak/build install
 
       - name: Build
         run: |
-          PKG_CONFIG_PATH=$PREFIX/lib/x86_64-linux-gnu/pkgconfig meson setup build --prefix=$PREFIX
+          meson setup build --prefix=$PREFIX
           ninja -C build
 
       - name: Test
