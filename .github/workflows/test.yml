@@ -1,0 +1,58 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    env:
+      PREFIX: /opt/spiel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            meson ninja-build gcc pkg-config libglib2.0-dev gobject-introspection \
+            libgirepository1.0-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+            gstreamer1.0-plugins-base libspeechd-dev speech-dispatcher python3-speechd \
+            libespeak-ng-dev espeak-ng-data libclang-dev dbus libasound2-plugins
+
+      # libspeechprovider 1.0.3: main renamed the library, which the Rust
+      # bindings of the eSpeak provider do not link. libspiel main needs a
+      # one-line fix to build against an installed libspeechprovider with
+      # meson < 1.14.
+      - name: Build libspeechprovider and libspiel
+        run: |
+          git clone -q --branch SPEECHPROVIDER_1_0_3 https://github.com/project-spiel/libspeechprovider
+          meson setup libspeechprovider/build libspeechprovider --prefix=$PREFIX -Ddocs=false -Dtests=false
+          sudo ninja -C libspeechprovider/build install
+          git clone -q https://github.com/project-spiel/libspiel
+          git -C libspiel checkout -q 7c88081b03ebb2903817cf101e4b9906052155c9
+          sed -i "s|command: \['cp', meson.global_source_root() / 'subprojects' / 'libspeechprovider' / 'interface' / 'org.freedesktop.Speech.Provider.xml', '@OUTPUT@'\]|command: ['cp', iface_xml_path, '@OUTPUT@']|" libspiel/meson.build
+          PKG_CONFIG_PATH=$PREFIX/lib/x86_64-linux-gnu/pkgconfig meson setup libspiel/build libspiel --prefix=$PREFIX -Ddocs=false -Dtests=false
+          sudo ninja -C libspiel/build install
+
+      - name: Build the eSpeak provider
+        run: |
+          git clone -q https://github.com/project-spiel/speech-provider-espeak
+          git -C speech-provider-espeak checkout -q 02b41494829112957f68289fd2149719bb9d8091
+          PKG_CONFIG_PATH=$PREFIX/lib/x86_64-linux-gnu/pkgconfig meson setup speech-provider-espeak/build speech-provider-espeak --prefix=$PREFIX
+          ninja -C speech-provider-espeak/build
+          sudo ninja -C speech-provider-espeak/build install
+
+      - name: Build
+        run: |
+          PKG_CONFIG_PATH=$PREFIX/lib/x86_64-linux-gnu/pkgconfig meson setup build --prefix=$PREFIX
+          ninja -C build
+
+      - name: Test
+        run: |
+          export LD_LIBRARY_PATH=$PREFIX/lib/x86_64-linux-gnu
+          export XDG_DATA_DIRS=$PREFIX/share:/usr/share
+          export GSETTINGS_SCHEMA_DIR=$PREFIX/share/glib-2.0/schemas
+          meson test -C build --print-errorlogs
