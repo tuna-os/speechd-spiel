@@ -18,7 +18,10 @@ spd-say -o spiel -y "Piper: lessac (medium)" "Hello"
 Dependencies: libspiel ≥ 1.0.4 (`spiel-1.0`), GLib/GIO ≥ 2.76, GStreamer and
 gstreamer-app 1.x, and speech-dispatcher's development headers
 (`speech-dispatcher.pc`, from libspeechd-dev/speech-dispatcher-devel; only
-`speechd_types.h` and `spd_audio_plugin.h` are used).
+`speechd_types.h` and `spd_audio_plugin.h` are used). At run time:
+gst-plugins-base (`audioconvert`, `rawaudioparse`, `volume`, `appsink`) and
+gst-plugins-good, because libspiel will not create a speaker without
+`autoaudiosink`, even though this module replaces it.
 
 ```sh
 meson setup build --prefix=/usr --sysconfdir=/etc
