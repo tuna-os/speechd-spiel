@@ -126,7 +126,7 @@ starts. Range and word events are not used: speechd has no use for them.
 **Stop and pause** cancel the Spiel speaker (which closes the provider's
 pipe) and report `703 STOP`/`704 PAUSE`; the streaming thread has stopped
 before that, so no audio follows. In the integration test, `stop()` to the
-client's CANCEL event takes 7–14 ms, and speaking right after a stop reaches
+client's CANCEL event takes 7–14 ms with the eSpeak provider and 7–50 ms with Piper (libspiel waits for the provider's next write), and speaking right after a stop reaches
 BEGIN in 1–2 ms.
 
 **Threads.** `module_loop()` runs a GLib main loop that feeds stdin to

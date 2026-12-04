@@ -49,7 +49,7 @@ that feeds stdin to `module_process()`.
 against the eSpeak Spiel provider on a private session bus, with ALSA output
 written to a file: `spd-say -o spiel -L` lists voices, `spd-say -o spiel -w`
 produces non-silent audio, and a Python client checks begin/end, index marks
-in order, stop (7–14 ms to CANCEL, no audio afterwards), rate, pitch,
+in order, stop (7–50 ms to CANCEL, no audio afterwards), rate, pitch,
 volume, characters/keys and voice selection. The same test passes against
 the Piper provider (provider-reported marks).
 
